@@ -1,17 +1,12 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using NLog.Extensions.Logging;
 using WpfExperimental1.ViewModels;
 using WpfExperimental1.Views;
-using System.IO;
-using Microsoft.Extensions.Hosting;
-using DryIoc.Microsoft.DependencyInjection;
 using DryIoc;
-using System.Reflection;
+using DryIoc.Microsoft.DependencyInjection;
 
 namespace WpfExperimental1;
 
@@ -21,74 +16,130 @@ namespace WpfExperimental1;
 public partial class App : Application
 {
     private IServiceProvider _serviceProvider = null!;
+    private IConfiguration _configuration = null!;
 
-    override protected void OnStartup(StartupEventArgs e)
+    public App()
     {
-        Console.WriteLine("OnStartup");
+        // グローバル例外ハンドラーを設定
+        this.DispatcherUnhandledException += App_DispatcherUnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += CurrentDomain_UnhandledException;
+    }
 
-        var host = CreateHostBuilder().Build();
-        _serviceProvider = host.Services;
-
-        base.OnStartup(e);
-        MainWindow mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
-        if (mainWindow == null)
+    private void App_DispatcherUnhandledException(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+    {
+        string errorMessage = $"予期しないエラーが発生しました:\n{e.Exception.Message}\n\nアプリケーションを続行しますか？";
+        
+        var result = MessageBox.Show(errorMessage, 
+                                   "エラー", 
+                                   MessageBoxButton.YesNo, 
+                                   MessageBoxImage.Error);
+        
+        if (result == MessageBoxResult.Yes)
         {
-            throw new ConfigurationErrorsException("MainWindow not found");
+            e.Handled = true; // 例外を処理済みとしてアプリケーションを続行
         }
-        mainWindow.Show();
+        else
+        {
+            Current?.Shutdown(); // アプリケーションを終了
+        }
     }
 
-    private IHostBuilder CreateHostBuilder()
+    private void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
-        return Host.CreateDefaultBuilder()
-            .ConfigureAppConfiguration((context, builder) =>
-            {
-                var env = context.HostingEnvironment;
-                builder.SetBasePath(AppContext.BaseDirectory)
-                    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true);
-    
-
-        })
-            .ConfigureServices((context, services) =>
-            {
-                ConfigureLogging(services, context.Configuration);
-                ConfigureDbContext(services, context.Configuration);
-                ConfigureSettings(services, context.Configuration);
-
-            })
-            .UseServiceProviderFactory(new DryIocServiceProviderFactory())
-            .ConfigureContainer<Container>((context, container) =>
-            {
-                ConfigureContainer(container);
-            });
+        string errorMessage = $"致命的なエラーが発生しました:\n{e.ExceptionObject}";
+        
+        MessageBox.Show(errorMessage, 
+                       "致命的エラー", 
+                       MessageBoxButton.OK, 
+                       MessageBoxImage.Error);
     }
-    private void ConfigureLogging(IServiceCollection services, IConfiguration configuration)
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        try
+        {
+            base.OnStartup(e);
+            
+            // 1. Configuration の構築
+            BuildConfiguration();
+            
+            // 2. DI Container の構築
+            BuildServiceProvider();
+            
+            // 3. MainWindow の表示
+            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+            if (mainWindow == null)
+            {
+                throw new InvalidOperationException("MainWindow の取得に失敗しました。");
+            }
+            
+            mainWindow.Show();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"アプリケーションの起動中にエラーが発生しました: {ex.Message}", 
+                          "エラー", 
+                          MessageBoxButton.OK, 
+                          MessageBoxImage.Error);
+            
+            // アプリケーションを終了
+            Current?.Shutdown();
+        }
+    }
+
+    private void BuildConfiguration()
+    {
+        var builder = new ConfigurationBuilder()
+            .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+
+        // 環境変数があれば環境固有の設定ファイルも読み込み
+        var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
+        builder.AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true);
+
+        _configuration = builder.Build();
+    }
+
+    private void BuildServiceProvider()
+    {
+        var services = new ServiceCollection();
+        
+        // Configuration をサービスに登録
+        services.AddSingleton<IConfiguration>(_configuration);
+        
+        // Logging の設定
+        ConfigureLogging(services);
+        
+        // Settings の設定
+        ConfigureSettings(services);
+        
+        // DryIocコンテナの設定
+        var container = new Container(rules => rules.With(propertiesAndFields: PropertiesAndFields.Auto))
+            .WithDependencyInjectionAdapter(services);
+        
+        // ViewModelsとViewsの登録
+        container.Register<MainWindowViewModel>(Reuse.Singleton);
+        container.Register<MainWindow>(Reuse.Transient);
+
+        _serviceProvider = container.BuildServiceProvider();
+    }
+
+    private void ConfigureLogging(IServiceCollection services)
     {
         services.AddLogging(builder =>
         {
-            NLog.LogManager.Configuration = new NLogLoggingConfiguration(configuration.GetSection("NLog"));
-
             builder.ClearProviders();
             builder.SetMinimumLevel(LogLevel.Trace);
-            builder.AddNLog(configuration);
+            builder.AddNLog();
         });
     }
-    private void ConfigureDbContext(IServiceCollection services, IConfiguration configuration)
-    {
-        // todo: add dbcontext configuration
-    }
-    private void ConfigureSettings(IServiceCollection services, IConfiguration configuration)
-    {
-        // var sampleSettings = new SampleSettings();
-        // configuration.GetSection("SampleSettings").Bind(sampleSettings);
-        // services.AddSingleton(sampleSettings);
-   }
-    private void ConfigureContainer(IContainer container)
-    {
 
-        container.Register<MainWindow>();
-        container.Register<MainWindowViewModel>(Reuse.Singleton);
+    private void ConfigureSettings(IServiceCollection services)
+    {
+        // 設定クラスがある場合はここで登録
+        // var sampleSettings = new SampleSettings();
+        // _configuration.GetSection("SampleSettings").Bind(sampleSettings);
+        // services.AddSingleton(sampleSettings);
     }
 }
 

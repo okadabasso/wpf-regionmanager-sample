@@ -10,13 +10,19 @@
         >
     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
         <StackPanel.Resources>
-            <!-- 子要素間の統一スペーシング設定 -->
-            <Style TargetType="FrameworkElement">
-                <Setter Property="Margin" Value="0,5,0,5"/>
+            <!-- すべてのコントロールに適用される暗黙的スタイル -->
+            <Style TargetType="Control">
+                <Setter Property="Margin" Value="10,8,10,8"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </Style>
+            <!-- TextBlock専用スタイル（Controlを継承していないため） -->
+            <Style TargetType="TextBlock">
+                <Setter Property="Margin" Value="10,8,10,8"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
             </Style>
         </StackPanel.Resources>
-        
-        <TextBlock Text="{Binding Title}" HorizontalAlignment="Center" FontSize="24"/>
-        <Button Content="Click Me" Width="100" Height="30" HorizontalAlignment="Center" Command="{Binding ClickMeCommand}"/>
+
+        <TextBlock Text="{Binding Title}" FontSize="24"/>
+        <Button Content="Click Me" Width="100" Height="30" Command="{Binding ClickMeCommand}"/>
     </StackPanel>
 </Window>
