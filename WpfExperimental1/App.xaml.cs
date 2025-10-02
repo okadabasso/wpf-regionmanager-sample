@@ -61,11 +61,11 @@ public partial class App : Application
             base.OnStartup(e);
             
             // 1. Configuration の構築
-            BuildConfiguration();
+            _configuration = BuildConfiguration();
             
             // 2. DI Container の構築
-            BuildServiceProvider();
-            
+            _serviceProvider = BuildServiceProvider();
+
             // 3. MainWindow の表示
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             if (mainWindow == null)
@@ -87,7 +87,7 @@ public partial class App : Application
         }
     }
 
-    private void BuildConfiguration()
+    private IConfiguration BuildConfiguration()
     {
         var builder = new ConfigurationBuilder()
             .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
@@ -97,10 +97,10 @@ public partial class App : Application
         var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Production";
         builder.AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true);
 
-        _configuration = builder.Build();
+        return builder.Build();
     }
 
-    private void BuildServiceProvider()
+    private IServiceProvider BuildServiceProvider()
     {
         var services = new ServiceCollection();
         
@@ -114,14 +114,21 @@ public partial class App : Application
         ConfigureSettings(services);
         
         // DryIocコンテナの設定
+        var container = BuildContainer(services);
+
+        return container.BuildServiceProvider();
+    }
+    private IContainer BuildContainer(IServiceCollection services)
+    {
+        // DryIocコンテナの設定
         var container = new Container(rules => rules.With(propertiesAndFields: PropertiesAndFields.Auto))
             .WithDependencyInjectionAdapter(services);
-        
+
         // ViewModelsとViewsの登録
         container.Register<MainWindowViewModel>(Reuse.Singleton);
         container.Register<MainWindow>(Reuse.Transient);
 
-        _serviceProvider = container.BuildServiceProvider();
+        return container;
     }
 
     private void ConfigureLogging(IServiceCollection services)
