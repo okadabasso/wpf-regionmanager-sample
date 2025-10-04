@@ -24,6 +24,9 @@ namespace WpfExperimental1.Views
             {
                 InitializeComponent();
                 DataContext = viewModel;
+                
+                // Loadedイベントで初期ナビゲーションを実行
+                Loaded += MainWindow_Loaded;
             }
             catch (Exception ex)
             {
@@ -32,6 +35,17 @@ namespace WpfExperimental1.Views
                               MessageBoxButton.OK,
                               MessageBoxImage.Error);
                 throw; // 重要な初期化エラーなので再スロー
+            }
+        }
+
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            // ViewModelを取得
+            if (DataContext is MainWindowViewModel viewModel)
+            {
+                // MenuViewを初期表示
+                viewModel.RegionManager.Navigate("MainRegion", typeof(MenuView));
+                viewModel.UpdateNavigationState();
             }
         }
     }

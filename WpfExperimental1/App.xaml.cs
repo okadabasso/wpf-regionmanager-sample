@@ -135,10 +135,12 @@ public partial class App : Application
         container.Register<MainWindow>(Reuse.Transient);
 
         // 各Viewの登録（RegionManager用）
+        container.Register<MenuView>(Reuse.Transient);
         container.Register<View1>(Reuse.Transient);
         container.Register<View2>(Reuse.Transient);
         
         // ViewModelsの登録
+        container.Register<MenuViewModel>(Reuse.Transient);
         container.Register<View1ViewModel>(Reuse.Transient);
         container.Register<View2ViewModel>(Reuse.Transient);
 
