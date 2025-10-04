@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using NLog.Extensions.Logging;
 using WpfExperimental1.ViewModels;
 using WpfExperimental1.Views;
+using WpfExperimental1.Shared.UI.Navigation;
 using DryIoc;
 using DryIoc.Microsoft.DependencyInjection;
 
@@ -66,12 +67,14 @@ public partial class App : Application
             // 2. DI Container の構築
             _serviceProvider = BuildServiceProvider();
 
-            // 3. MainWindow の表示
+            // 3. MainWindow の表示とRegionManager初期化
             var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             if (mainWindow == null)
             {
                 throw new InvalidOperationException("MainWindow の取得に失敗しました。");
             }
+
+            // RegionManagerの初期設定（なし）
             
             mainWindow.Show();
         }
@@ -124,9 +127,20 @@ public partial class App : Application
         var container = new Container(rules => rules.With(propertiesAndFields: PropertiesAndFields.Auto))
             .WithDependencyInjectionAdapter(services);
 
+        // RegionManagerの登録
+        container.Register<IRegionManager, RegionManager>(Reuse.Singleton);
+
         // ViewModelsとViewsの登録
         container.Register<MainWindowViewModel>(Reuse.Singleton);
         container.Register<MainWindow>(Reuse.Transient);
+
+        // 各Viewの登録（RegionManager用）
+        container.Register<View1>(Reuse.Transient);
+        container.Register<View2>(Reuse.Transient);
+        
+        // ViewModelsの登録
+        container.Register<View1ViewModel>(Reuse.Transient);
+        container.Register<View2ViewModel>(Reuse.Transient);
 
         return container;
     }

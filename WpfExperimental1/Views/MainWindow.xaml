@@ -1,28 +1,20 @@
 ﻿<Window x:Class="WpfExperimental1.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WpfExperimental1.Views"
-        xmlns:vm="clr-namespace:WpfExperimental1.ViewModels"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800"
-        >
-    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-        <StackPanel.Resources>
-            <!-- すべてのコントロールに適用される暗黙的スタイル -->
-            <Style TargetType="Control">
-                <Setter Property="Margin" Value="10,8,10,8"/>
-                <Setter Property="HorizontalAlignment" Value="Center"/>
-            </Style>
-            <!-- TextBlock専用スタイル（Controlを継承していないため） -->
-            <Style TargetType="TextBlock">
-                <Setter Property="Margin" Value="10,8,10,8"/>
-                <Setter Property="HorizontalAlignment" Value="Center"/>
-            </Style>
-        </StackPanel.Resources>
-
-        <TextBlock Text="{Binding Title}" FontSize="24"/>
-        <Button Content="Click Me" Width="100" Height="30" Command="{Binding ClickMeCommand}"/>
-    </StackPanel>
+        xmlns:navigation="clr-namespace:WpfExperimental1.Shared.UI.Navigation"
+        Title="RegionManager Demo" Height="400" Width="600">
+    
+    <DockPanel navigation:RegionManagerAttachedProperties.RegionManager="{Binding RegionManager}">
+        
+        <!-- ナビゲーションボタン -->
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+            <Button Content="View1" Command="{Binding NavigateToView1Command}" Width="80" Height="30" Margin="5"/>
+            <Button Content="View2" Command="{Binding NavigateToView2Command}" Width="80" Height="30" Margin="5"/>
+        </StackPanel>
+        
+        <!-- メインコンテンツ領域 -->
+        <ContentControl navigation:RegionManagerAttachedProperties.RegionName="MainRegion"
+                       Background="White" Margin="10"/>
+        
+    </DockPanel>
 </Window>

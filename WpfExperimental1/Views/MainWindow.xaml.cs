@@ -10,6 +10,7 @@ using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Microsoft.Extensions.DependencyInjection;
 using WpfExperimental1.ViewModels;
+using WpfExperimental1.Shared.UI.Navigation;
 namespace WpfExperimental1.Views
 {
     /// <summary>
