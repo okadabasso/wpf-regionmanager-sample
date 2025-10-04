@@ -90,9 +90,9 @@ public static class RegionManagerAttachedProperties
     /// </summary>
     /// <param name="obj">対象要素</param>
     /// <returns>RegionManager</returns>
-    public static IRegionManager GetRegionManager(DependencyObject obj)
+    public static IRegionManager? GetRegionManager(DependencyObject obj)
     {
-        var regionManager = (IRegionManager)obj.GetValue(RegionManagerProperty);
+        var regionManager = (IRegionManager?)obj.GetValue(RegionManagerProperty);
         if (regionManager == null)
         {
             // 親要素からRegionManagerを検索
