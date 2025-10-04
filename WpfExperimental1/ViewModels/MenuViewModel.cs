@@ -13,11 +13,13 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
 {
     private readonly IRegionManager _regionManager;
     private readonly ILogger<MenuViewModel> _logger;
+    private readonly MainWindowViewModel _mainWindowViewModel;
 
-    public MenuViewModel(IRegionManager regionManager, ILogger<MenuViewModel> logger)
+    public MenuViewModel(IRegionManager regionManager, ILogger<MenuViewModel> logger, MainWindowViewModel mainWindowViewModel)
     {
         _regionManager = regionManager ?? throw new ArgumentNullException(nameof(regionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _mainWindowViewModel = mainWindowViewModel ?? throw new ArgumentNullException(nameof(mainWindowViewModel));
     }
 
     [RelayCommand]
@@ -26,6 +28,7 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View1));
+            _mainWindowViewModel.UpdateNavigationState();
             _logger.LogInformation("ホームビュー(View1)にナビゲートしました");
         }
         catch (Exception ex)
@@ -40,6 +43,7 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View2));
+            _mainWindowViewModel.UpdateNavigationState();
             _logger.LogInformation("設定ビュー(View2)にナビゲートしました");
         }
         catch (Exception ex)
@@ -54,6 +58,7 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View1));
+            _mainWindowViewModel.UpdateNavigationState();
             _logger.LogInformation("情報ビュー(View1)にナビゲートしました");
         }
         catch (Exception ex)

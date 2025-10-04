@@ -43,9 +43,20 @@ namespace WpfExperimental1.Views
             // ViewModelを取得
             if (DataContext is MainWindowViewModel viewModel)
             {
-                // MenuViewを初期表示
-                viewModel.RegionManager.Navigate("MainRegion", typeof(MenuView));
-                viewModel.UpdateNavigationState();
+                // UIの初期化が完全に終わった後にナビゲーションを実行
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        // MenuViewを初期表示
+                        viewModel.RegionManager.Navigate("MainRegion", typeof(MenuView));
+                        viewModel.UpdateNavigationState();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"MenuViewナビゲーションエラー: {ex.Message}", "エラー");
+                    }
+                }), System.Windows.Threading.DispatcherPriority.Loaded);
             }
         }
     }
