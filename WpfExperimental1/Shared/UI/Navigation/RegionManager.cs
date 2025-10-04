@@ -9,10 +9,31 @@ using Microsoft.Extensions.Logging;
 namespace WpfExperimental1.Shared.UI.Navigation;
 
 /// <summary>
+/// ナビゲーションイベント引数
+/// </summary>
+public class NavigationEventArgs : EventArgs
+{
+    public string RegionName { get; }
+    public Type ViewType { get; }
+    public DateTime Timestamp { get; }
+    
+    public NavigationEventArgs(string regionName, Type viewType)
+    {
+        RegionName = regionName;
+        ViewType = viewType;
+        Timestamp = DateTime.Now;
+    }
+}
+
+/// <summary>
 /// シンプルなリージョン管理インターフェース
 /// </summary>
 public interface IRegionManager
 {
+    /// <summary>
+    /// ナビゲーション完了イベント
+    /// </summary>
+    event EventHandler<NavigationEventArgs>? NavigationCompleted;
     /// <summary>
     /// 指定したリージョンに型でナビゲート
     /// </summary>
@@ -71,6 +92,11 @@ public class RegionManager : IRegionManager
     private readonly Dictionary<string, NavigationHistory> _histories = new();
     private readonly IServiceProvider _serviceProvider;
     private readonly ILogger<RegionManager> _logger;
+
+    /// <summary>
+    /// ナビゲーション完了イベント
+    /// </summary>
+    public event EventHandler<NavigationEventArgs>? NavigationCompleted;
 
     public RegionManager(IServiceProvider serviceProvider, ILogger<RegionManager> logger)
     {
@@ -165,6 +191,9 @@ public class RegionManager : IRegionManager
             
             _logger.LogInformation("リージョン '{RegionName}' にビュー '{ViewType}' がナビゲートされました", 
                                  regionName, viewType.Name);
+            
+            // ナビゲーション完了イベントを発火
+            NavigationCompleted?.Invoke(this, new NavigationEventArgs(regionName, viewType));
         }
         catch (Exception ex)
         {

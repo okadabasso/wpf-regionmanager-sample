@@ -20,22 +20,11 @@ namespace WpfExperimental1.Views
     {
         public MainWindow(MainWindowViewModel viewModel)
         {
-            try
-            {
-                InitializeComponent();
-                DataContext = viewModel;
-                
-                // Loadedイベントで初期ナビゲーションを実行
-                Loaded += MainWindow_Loaded;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"ViewModelの初期化中にエラーが発生しました: {ex.Message}",
-                              "初期化エラー",
-                              MessageBoxButton.OK,
-                              MessageBoxImage.Error);
-                throw; // 重要な初期化エラーなので再スロー
-            }
+            InitializeComponent();
+            DataContext = viewModel;
+
+            // Loadedイベントで初期ナビゲーションを実行
+            Loaded += MainWindow_Loaded;
         }
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -50,7 +39,6 @@ namespace WpfExperimental1.Views
                     {
                         // MenuViewを初期表示
                         viewModel.RegionManager.Navigate("MainRegion", typeof(MenuView));
-                        viewModel.UpdateNavigationState();
                     }
                     catch (Exception ex)
                     {

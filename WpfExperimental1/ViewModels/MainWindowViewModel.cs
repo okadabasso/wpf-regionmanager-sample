@@ -24,6 +24,22 @@ public partial class MainWindowViewModel : ObservableObject
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _regionManager = regionManager ?? throw new ArgumentNullException(nameof(regionManager));
+        
+        // ナビゲーション完了イベントを購読
+        _regionManager.NavigationCompleted += OnNavigationCompleted;
+    }
+
+    /// <summary>
+    /// ナビゲーション完了時のイベントハンドラー
+    /// </summary>
+    private void OnNavigationCompleted(object? sender, NavigationEventArgs e)
+    {
+        // MainRegionのナビゲーションのみ反応
+        if (e.RegionName == "MainRegion")
+        {
+            UpdateNavigationState();
+            _logger.LogInformation("ナビゲーション状態を更新しました: {ViewType}", e.ViewType.Name);
+        }
     }
 
     [RelayCommand]
@@ -32,7 +48,6 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View1));
-            UpdateNavigationState();
             _logger.LogInformation("View1にナビゲートしました");
         }
         catch (Exception ex)
@@ -47,7 +62,6 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View2));
-            UpdateNavigationState();
             _logger.LogInformation("View2にナビゲートしました");
         }
         catch (Exception ex)
@@ -63,7 +77,6 @@ public partial class MainWindowViewModel : ObservableObject
         {
             if (_regionManager.GoBack("MainRegion"))
             {
-                UpdateNavigationState();
                 _logger.LogInformation("前のビューに戻りました");
             }
             else
@@ -84,7 +97,6 @@ public partial class MainWindowViewModel : ObservableObject
         {
             if (_regionManager.GoForward("MainRegion"))
             {
-                UpdateNavigationState();
                 _logger.LogInformation("次のビューに進みました");
             }
             else
