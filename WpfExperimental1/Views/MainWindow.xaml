@@ -8,6 +8,16 @@
         
         <!-- ナビゲーションボタン -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center" Margin="10">
+            <!-- 履歴ナビゲーション -->
+            <Button Content="← 戻る" Command="{Binding GoBackCommand}" 
+                    IsEnabled="{Binding CanGoBack}" Width="80" Height="30" Margin="5"/>
+            <Button Content="進む →" Command="{Binding GoForwardCommand}" 
+                    IsEnabled="{Binding CanGoForward}" Width="80" Height="30" Margin="5"/>
+            
+            <!-- セパレータ -->
+            <Rectangle Width="2" Height="20" Fill="Gray" Margin="10,5"/>
+            
+            <!-- ビューナビゲーション -->
             <Button Content="View1" Command="{Binding NavigateToView1Command}" Width="80" Height="30" Margin="5"/>
             <Button Content="View2" Command="{Binding NavigateToView2Command}" Width="80" Height="30" Margin="5"/>
         </StackPanel>

@@ -32,6 +32,7 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View1));
+            UpdateNavigationState();
             _logger.LogInformation("View1にナビゲートしました");
         }
         catch (Exception ex)
@@ -46,11 +47,73 @@ public partial class MainWindowViewModel : ObservableObject
         try
         {
             _regionManager.Navigate("MainRegion", typeof(View2));
+            UpdateNavigationState();
             _logger.LogInformation("View2にナビゲートしました");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "View2への移動中にエラーが発生しました");
         }
+    }
+
+    [RelayCommand]
+    private void GoBack()
+    {
+        try
+        {
+            if (_regionManager.GoBack("MainRegion"))
+            {
+                UpdateNavigationState();
+                _logger.LogInformation("前のビューに戻りました");
+            }
+            else
+            {
+                _logger.LogInformation("戻る履歴がありません");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "戻る操作中にエラーが発生しました");
+        }
+    }
+
+    [RelayCommand]
+    private void GoForward()
+    {
+        try
+        {
+            if (_regionManager.GoForward("MainRegion"))
+            {
+                UpdateNavigationState();
+                _logger.LogInformation("次のビューに進みました");
+            }
+            else
+            {
+                _logger.LogInformation("進む履歴がありません");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "進む操作中にエラーが発生しました");
+        }
+    }
+
+    /// <summary>
+    /// 戻ることができるかどうか
+    /// </summary>
+    public bool CanGoBack => _regionManager.CanGoBack("MainRegion");
+
+    /// <summary>
+    /// 進むことができるかどうか
+    /// </summary>
+    public bool CanGoForward => _regionManager.CanGoForward("MainRegion");
+
+    /// <summary>
+    /// 履歴状態の更新通知（ナビゲーション後に呼び出す）
+    /// </summary>
+    public void UpdateNavigationState()
+    {
+        OnPropertyChanged(nameof(CanGoBack));
+        OnPropertyChanged(nameof(CanGoForward));
     }
 }
