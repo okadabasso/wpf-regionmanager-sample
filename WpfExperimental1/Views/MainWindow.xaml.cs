@@ -18,10 +18,17 @@ namespace WpfExperimental1.Views
     /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow(MainWindowViewModel viewModel)
+        private readonly IRegionManager _regionManager;
+
+        public MainWindow(MainWindowViewModel viewModel, IRegionManager regionManager)
         {
             InitializeComponent();
             DataContext = viewModel;
+            _regionManager = regionManager;
+
+            // RegionManagerをDockPanelに直接設定
+            var dockPanel = (DockPanel)Content;
+            RegionManagerAttachedProperties.SetRegionManager(dockPanel, regionManager);
 
             // Loadedイベントで初期ナビゲーションを実行
             Loaded += MainWindow_Loaded;
@@ -29,23 +36,19 @@ namespace WpfExperimental1.Views
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            // ViewModelを取得
-            if (DataContext is MainWindowViewModel viewModel)
+            // UIの初期化が完全に終わった後にナビゲーションを実行
+            Dispatcher.BeginInvoke(new Action(() =>
             {
-                // UIの初期化が完全に終わった後にナビゲーションを実行
-                Dispatcher.BeginInvoke(new Action(() =>
+                try
                 {
-                    try
-                    {
-                        // MenuViewを初期表示
-                        viewModel.RegionManager.Navigate("MainRegion", typeof(MenuView));
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"MenuViewナビゲーションエラー: {ex.Message}", "エラー");
-                    }
-                }), System.Windows.Threading.DispatcherPriority.Loaded);
-            }
+                    // MenuViewを初期表示
+                    _regionManager.Navigate("MainRegion", typeof(MenuView));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"MenuViewナビゲーションエラー: {ex.Message}", "エラー");
+                }
+            }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }
 }

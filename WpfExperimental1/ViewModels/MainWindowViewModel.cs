@@ -15,11 +15,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial string Title { get; set; } = "RegionManager Demo";
 
-    /// <summary>
-    /// RegionManagerプロパティ（XAMLバインディング用）
-    /// </summary>
-    public IRegionManager RegionManager => _regionManager;
-
     public MainWindowViewModel(ILogger<MainWindowViewModel> logger, IRegionManager regionManager)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
