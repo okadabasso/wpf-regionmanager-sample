@@ -109,37 +109,37 @@ public class NavigationParameters : IEnumerable<KeyValuePair<string, object?>>
         {
             return (TParameter)(object)this;
         }
-        var t = Activator.CreateInstance(typeof(TParameter));
-        if (t is not null)
+        var parameter = Activator.CreateInstance(typeof(TParameter));
+        if (parameter is not null)
         {
-            foreach (var prop in typeof(TParameter).GetProperties())
+            foreach (var property in typeof(TParameter).GetProperties())
             {
-                if (_parameters.TryGetValue(prop.Name, out var value))
+                if (_parameters.TryGetValue(property.Name, out var value))
                 {
                     try
                     {
                         if (value == null)
                         {
-                            prop.SetValue(t, null);
+                            property.SetValue(parameter, null);
                         }
-                        else if (prop.PropertyType.IsAssignableFrom(value.GetType()))
+                        else if (property.PropertyType.IsAssignableFrom(value.GetType()))
                         {
-                            prop.SetValue(t, value);
+                            property.SetValue(parameter, value);
                         }
                         else
                         {
-                            var convertedValue = Convert.ChangeType(value, prop.PropertyType);
-                            prop.SetValue(t, convertedValue);
+                            var convertedValue = Convert.ChangeType(value, property.PropertyType);
+                            property.SetValue(parameter, convertedValue);
                         }
                     }
                     catch (Exception ex)
                     {
                         throw new InvalidCastException(
-                            $"プロパティ '{prop.Name}' の値 '{value}' を型 '{prop.PropertyType.Name}' に変換できませんでした。", ex);
+                            $"プロパティ '{property.Name}' の値 '{value}' を型 '{property.PropertyType.Name}' に変換できませんでした。", ex);
                     }
                 }
             }
-            return (TParameter)t;
+            return (TParameter)parameter;
         }
 
         throw new InvalidCastException($"NavigationParameters を型 '{typeof(TParameter).Name}' に変換できません。");
