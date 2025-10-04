@@ -39,8 +39,16 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
     {
         try
         {
-            _regionManager.Navigate("MainRegion", typeof(View2));
-            _logger.LogInformation("設定ビュー(View2)にナビゲートしました");
+            // パラメータ付きナビゲーションのサンプル
+            var parameters = new NavigationParameters()
+                .Add("UserId", 12345)
+                .Add("UserName", "田中太郎")
+                .Add("Theme", "Dark")
+                .Add("LastLogin", DateTime.Now.AddDays(-1))
+                .Add("IsAdmin", true);
+
+            _regionManager.Navigate("MainRegion", typeof(View2), parameters);
+            _logger.LogInformation("設定ビュー(View2)にパラメータ付きでナビゲートしました: {Parameters}", parameters.ToString());
         }
         catch (Exception ex)
         {

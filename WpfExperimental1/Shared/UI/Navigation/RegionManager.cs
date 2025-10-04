@@ -16,12 +16,14 @@ public class NavigationEventArgs : EventArgs
     public string RegionName { get; }
     public Type ViewType { get; }
     public DateTime Timestamp { get; }
+    public NavigationParameters Parameters { get; }
     
-    public NavigationEventArgs(string regionName, Type viewType)
+    public NavigationEventArgs(string regionName, Type viewType, NavigationParameters? parameters = null)
     {
         RegionName = regionName;
         ViewType = viewType;
         Timestamp = DateTime.Now;
+        Parameters = parameters ?? new NavigationParameters();
     }
 }
 
@@ -40,6 +42,14 @@ public interface IRegionManager
     /// <param name="regionName">リージョン名</param>
     /// <param name="viewType">ビュー型</param>
     void Navigate(string regionName, Type viewType);
+
+    /// <summary>
+    /// 指定したリージョンに型でナビゲート（パラメータ付き）
+    /// </summary>
+    /// <param name="regionName">リージョン名</param>
+    /// <param name="viewType">ビュー型</param>
+    /// <param name="parameters">ナビゲーションパラメータ</param>
+    void Navigate(string regionName, Type viewType, NavigationParameters parameters);
 
     /// <summary>
     /// リージョンを登録
@@ -135,7 +145,18 @@ public class RegionManager : IRegionManager
     /// <param name="viewType">ビューの型</param>
     public void Navigate(string regionName, Type viewType)
     {
-        NavigateInternal(regionName, viewType, addToHistory: true);
+        NavigateInternal(regionName, viewType, null, true);
+    }
+
+    /// <summary>
+    /// 指定されたリージョンにビューをナビゲートする（パラメータ付き）
+    /// </summary>
+    /// <param name="regionName">リージョン名</param>
+    /// <param name="viewType">ビューの型</param>
+    /// <param name="parameters">ナビゲーションパラメータ</param>
+    public void Navigate(string regionName, Type viewType, NavigationParameters parameters)
+    {
+        NavigateInternal(regionName, viewType, parameters, true);
     }
 
     /// <summary>
@@ -143,8 +164,9 @@ public class RegionManager : IRegionManager
     /// </summary>
     /// <param name="regionName">リージョン名</param>
     /// <param name="viewType">ビューの型</param>
+    /// <param name="parameters">ナビゲーションパラメータ</param>
     /// <param name="addToHistory">履歴に追加するかどうか</param>
-    private void NavigateInternal(string regionName, Type viewType, bool addToHistory)
+    private void NavigateInternal(string regionName, Type viewType, NavigationParameters? parameters, bool addToHistory)
     {
         if (string.IsNullOrWhiteSpace(regionName))
             throw new ArgumentException("リージョン名が無効です", nameof(regionName));
@@ -160,11 +182,14 @@ public class RegionManager : IRegionManager
 
         try
         {
+            // パラメータがnullの場合は空のパラメータを作成
+            parameters ??= new NavigationParameters();
+            
             // 現在のビューでOnNavigatedFromを呼び出し
             if (region.Content is FrameworkElement currentView && 
                 currentView.DataContext is INavigationAware currentNavigationAware)
             {
-                currentNavigationAware.OnNavigatedFrom();
+                currentNavigationAware.OnNavigatedFrom(parameters);
             }
 
             // 新しいビューを作成
@@ -178,7 +203,7 @@ public class RegionManager : IRegionManager
             // ViewModelでINavigationAwareのOnNavigatedToを呼び出し
             if (view.DataContext is INavigationAware navigationAware)
             {
-                navigationAware.OnNavigatedTo();
+                navigationAware.OnNavigatedTo(parameters);
             }
 
             region.Content = view;
@@ -192,8 +217,8 @@ public class RegionManager : IRegionManager
             _logger.LogInformation("リージョン '{RegionName}' にビュー '{ViewType}' がナビゲートされました", 
                                  regionName, viewType.Name);
             
-            // ナビゲーション完了イベントを発火
-            NavigationCompleted?.Invoke(this, new NavigationEventArgs(regionName, viewType));
+            // ナビゲーション完了イベントを発火（パラメータ付き）
+            NavigationCompleted?.Invoke(this, new NavigationEventArgs(regionName, viewType, parameters));
         }
         catch (Exception ex)
         {
@@ -222,7 +247,7 @@ public class RegionManager : IRegionManager
 
         try
         {
-            NavigateInternal(regionName, previousViewType, addToHistory: false);
+            NavigateInternal(regionName, previousViewType, null, false);
             _logger.LogInformation("リージョン '{RegionName}' で前のビューに戻りました: {ViewType}", 
                                  regionName, previousViewType.Name);
             return true;
@@ -253,7 +278,7 @@ public class RegionManager : IRegionManager
 
         try
         {
-            NavigateInternal(regionName, nextViewType, addToHistory: false);
+            NavigateInternal(regionName, nextViewType, null, false);
             _logger.LogInformation("リージョン '{RegionName}' で次のビューに進みました: {ViewType}", 
                                  regionName, nextViewType.Name);
             return true;
@@ -319,7 +344,27 @@ public interface INavigationAware
     void OnNavigatedTo();
 
     /// <summary>
+    /// ナビゲーション時に呼び出される（パラメータ付き）
+    /// </summary>
+    /// <param name="parameters">ナビゲーションパラメータ</param>
+    void OnNavigatedTo(NavigationParameters parameters)
+    {
+        // デフォルト実装：パラメータなしのメソッドを呼び出し
+        OnNavigatedTo();
+    }
+
+    /// <summary>
     /// ナビゲーション離脱時に呼び出される
     /// </summary>
     void OnNavigatedFrom();
+
+    /// <summary>
+    /// ナビゲーション離脱時に呼び出される（パラメータ付き）
+    /// </summary>
+    /// <param name="parameters">ナビゲーションパラメータ</param>
+    void OnNavigatedFrom(NavigationParameters parameters)
+    {
+        // デフォルト実装：パラメータなしのメソッドを呼び出し
+        OnNavigatedFrom();
+    }
 }
