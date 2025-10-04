@@ -103,6 +103,47 @@ public class NavigationParameters : IEnumerable<KeyValuePair<string, object?>>
             return defaultValue;
         }
     }
+    public TParameter Get<TParameter>()
+    {
+        if (typeof(TParameter) == typeof(NavigationParameters))
+        {
+            return (TParameter)(object)this;
+        }
+        var t = Activator.CreateInstance(typeof(TParameter));
+        if (t is not null)
+        {
+            foreach (var prop in typeof(TParameter).GetProperties())
+            {
+                if (_parameters.TryGetValue(prop.Name, out var value))
+                {
+                    try
+                    {
+                        if (value == null)
+                        {
+                            prop.SetValue(t, null);
+                        }
+                        else if (prop.PropertyType.IsAssignableFrom(value.GetType()))
+                        {
+                            prop.SetValue(t, value);
+                        }
+                        else
+                        {
+                            var convertedValue = Convert.ChangeType(value, prop.PropertyType);
+                            prop.SetValue(t, convertedValue);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new InvalidCastException(
+                            $"プロパティ '{prop.Name}' の値 '{value}' を型 '{prop.PropertyType.Name}' に変換できませんでした。", ex);
+                    }
+                }
+            }
+            return (TParameter)t;
+        }
+
+        throw new InvalidCastException($"NavigationParameters を型 '{typeof(TParameter).Name}' に変換できません。");
+    }
 
     /// <summary>
     /// 指定されたキーのパラメータが存在するかチェック

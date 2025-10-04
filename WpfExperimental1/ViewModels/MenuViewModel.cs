@@ -40,12 +40,14 @@ public partial class MenuViewModel : ObservableObject, INavigationAware
         try
         {
             // パラメータ付きナビゲーションのサンプル
-            var parameters = new NavigationParameters()
-                .Add("UserId", 12345)
-                .Add("UserName", "田中太郎")
-                .Add("Theme", "Dark")
-                .Add("LastLogin", DateTime.Now.AddDays(-1))
-                .Add("IsAdmin", true);
+            var parameters = new NavigationParameters(new
+            {
+                UserId = 12345,
+                UserName = "田中太郎",
+                Theme = "Dark",
+                LastLogin = DateTime.Now.AddDays(-1),
+                IsAdmin = true
+            });
 
             _regionManager.Navigate("MainRegion", typeof(View2), parameters);
             _logger.LogInformation("設定ビュー(View2)にパラメータ付きでナビゲートしました: {Parameters}", parameters.ToString());
