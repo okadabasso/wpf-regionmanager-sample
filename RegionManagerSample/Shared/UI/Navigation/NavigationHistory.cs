@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace WpfExperimental1.Shared.UI.Navigation;
+namespace RegionManagerSample.Shared.UI.Navigation;
 
 /// <summary>
 /// ナビゲーション履歴エントリ

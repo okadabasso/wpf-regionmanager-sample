@@ -9,9 +9,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Microsoft.Extensions.DependencyInjection;
-using WpfExperimental1.ViewModels;
-using WpfExperimental1.Shared.UI.Navigation;
-namespace WpfExperimental1.Views
+using RegionManagerSample.ViewModels;
+using RegionManagerSample.Shared.UI.Navigation;
+namespace RegionManagerSample.Views
 {
     /// <summary>
     /// Interaction logic for MainWindow.xaml

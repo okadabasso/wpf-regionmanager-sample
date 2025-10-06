@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 
-namespace WpfExperimental1.Views
+namespace RegionManagerSample.Views
 {
     public partial class View1 : UserControl
     {

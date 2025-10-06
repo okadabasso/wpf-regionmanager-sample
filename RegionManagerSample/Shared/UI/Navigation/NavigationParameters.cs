@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace WpfExperimental1.Shared.UI.Navigation;
+namespace RegionManagerSample.Shared.UI.Navigation;
 
 /// <summary>
 /// ナビゲーション時に渡すパラメータを管理するクラス

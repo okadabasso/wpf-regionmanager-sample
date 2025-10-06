@@ -2,9 +2,9 @@ using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using WpfExperimental1.Shared.UI.Navigation;
+using RegionManagerSample.Shared.UI.Navigation;
 
-namespace WpfExperimental1.ViewModels;
+namespace RegionManagerSample.ViewModels;
 
 public partial class View2ViewModel : ObservableObject, INavigationAware
 {

@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
-namespace WpfExperimental1.Shared.UI.Navigation;
+namespace RegionManagerSample.Shared.UI.Navigation;
 
 /// <summary>
 /// ナビゲーションイベント引数

@@ -2,7 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace WpfExperimental1.Shared.UI.Navigation;
+namespace RegionManagerSample.Shared.UI.Navigation;
 
 /// <summary>
 /// RegionManager用の添付プロパティ

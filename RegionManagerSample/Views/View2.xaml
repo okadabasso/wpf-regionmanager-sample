@@ -1,4 +1,4 @@
-<UserControl x:Class="WpfExperimental1.Views.View2"
+<UserControl x:Class="RegionManagerSample.Views.View2"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     

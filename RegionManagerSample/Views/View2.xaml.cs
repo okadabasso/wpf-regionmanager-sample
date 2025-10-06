@@ -1,7 +1,7 @@
 using System.Windows.Controls;
-using WpfExperimental1.ViewModels;
+using RegionManagerSample.ViewModels;
 
-namespace WpfExperimental1.Views
+namespace RegionManagerSample.Views
 {
     /// <summary>
     /// Interaction logic for View2.xaml

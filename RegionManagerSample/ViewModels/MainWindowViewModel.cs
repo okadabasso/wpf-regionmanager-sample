@@ -2,10 +2,10 @@ using System;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
-using WpfExperimental1.Views;
-using WpfExperimental1.Shared.UI.Navigation;
+using RegionManagerSample.Views;
+using RegionManagerSample.Shared.UI.Navigation;
 
-namespace WpfExperimental1.ViewModels;
+namespace RegionManagerSample.ViewModels;
 
 public partial class MainWindowViewModel : ObservableObject
 {

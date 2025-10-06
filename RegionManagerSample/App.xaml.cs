@@ -3,13 +3,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using NLog.Extensions.Logging;
-using WpfExperimental1.ViewModels;
-using WpfExperimental1.Views;
-using WpfExperimental1.Shared.UI.Navigation;
+using RegionManagerSample.ViewModels;
+using RegionManagerSample.Views;
+using RegionManagerSample.Shared.UI.Navigation;
 using DryIoc;
 using DryIoc.Microsoft.DependencyInjection;
 
-namespace WpfExperimental1;
+namespace RegionManagerSample;
 
 /// <summary>
 /// Interaction logic for App.xaml

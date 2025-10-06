@@ -1,7 +1,7 @@
 using System.Windows.Controls;
-using WpfExperimental1.ViewModels;
+using RegionManagerSample.ViewModels;
 
-namespace WpfExperimental1.Views;
+namespace RegionManagerSample.Views;
 
 /// <summary>
 /// MenuView.xaml の相互作用ロジック
