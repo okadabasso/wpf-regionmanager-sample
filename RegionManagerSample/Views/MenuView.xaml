@@ -5,33 +5,27 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
         <StackPanel >
             <TextBlock Text="メインメニュー" 
                        FontSize="24" 
                        FontWeight="Bold" 
-                       HorizontalAlignment="Center"
                        Margin="0,0,0,30"/>
-            
-            <StackPanel>
-                <Button Content="ホーム" 
+
+            <StackPanel HorizontalAlignment="Stretch" Orientation="Vertical">
+                
+                <Button Grid.Row="0" Content="View 1" 
                         Command="{Binding NavigateToHomeCommand}"
-                        Style="{StaticResource Button.Default}"/>
-                
-                <Button Content="設定" 
+                        Style="{StaticResource Button.Default}"
+                        Margin="0,0,0,16"/>
+
+                <Button Grid.Row="1" Content="View 2" 
                         Command="{Binding NavigateToSettingsCommand}"
-                        Style="{StaticResource Button.Default}"/>
-                
-                <Button Content="情報" 
-                        Command="{Binding NavigateToAboutCommand}"
-                        Style="{StaticResource Button.Default}"/>
+                        Style="{StaticResource Button.Default}"
+                        Margin="0,0,0,16"/>
             </StackPanel>
             
             <TextBlock Text="ナビゲーションメニューから項目を選択してください" 
-                       FontSize="12" 
-                       Foreground="Gray"
-                       HorizontalAlignment="Center"
-                       Margin="0,20,0,0"/>
+                Style="{StaticResource TextBlock.Caption}"
+                       Margin="0,16,0,0"/>
         </StackPanel>
-    </Grid>
 </UserControl>
